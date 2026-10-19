@@ -104,6 +104,25 @@ personnes, documenté dans un **projet Claude séparé** :
 part et poussée sur un registry privé. Ce projet a son propre CLAUDE.md et ses propres
 conventions ; ne pas les importer ici ni l'inverse.
 
+**Déployer systématiquement** une fois la fonctionnalité finie, testée, mergée dans
+`main` et poussée : c'est la demande permanente de l'utilisatrice, pas besoin de
+redemander à chaque fois. Procédure (validée le 2026-10-19, v0.30.0) :
+1. **Docker Desktop doit tourner** sur le poste (`docker version` doit répondre côté
+   serveur). Sinon, **demander à l'utilisatrice de l'allumer** avant d'aller plus loin —
+   ne pas tenter de construire l'image sur le VPS à la place.
+2. `docker buildx build --platform linux/arm64 -f deploy/Dockerfile -t
+   registry.quarantaineserver.eu/shadowrun-website:<version> -t
+   registry.quarantaineserver.eu/shadowrun-website:latest --push .`
+3. `ssh quarantaine 'cd /root/quarantaine-server && docker compose -f
+   docker-compose.apps.yml pull shadowrun && docker compose -f docker-compose.apps.yml
+   up -d shadowrun'`
+4. Vérifier : version lue dans le conteneur, HTTP 200 sur
+   `https://shadowrun.quarantaineserver.eu/`, bot Discord reconnecté (`docker logs`).
+
+Le classifieur de permissions bloque ces commandes tant que l'utilisatrice ne les a pas
+autorisées explicitement dans la conversation : lui rappeler ce qui va être lancé et
+attendre son accord.
+
 Point de fragilité déjà rencontré : les variables d'environnement de ce site
 (`DISCORD_BOT_TOKEN`, `DISCORD_FORUM_RUNS_ID`, etc. — voir `deploy/.env.example` pour
 la liste à jour) sont dupliquées, préfixées `SHADOWRUN_`, dans le `docker-compose.apps.yml`
