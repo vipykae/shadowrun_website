@@ -12,6 +12,35 @@ const mj = (() => {
     ["annulee", "Annulée"],
   ];
 
+  // Repères de jeu affichés dans le formulaire de run (type, difficulté, paie).
+  // Paie en k¥ par runner : barème indicatif, le MJ reste libre.
+  const TYPES = [
+    ["One-shot", "Une seule session, une histoire complète. Idéal pour découvrir ou pour une table qui change d'une semaine à l'autre."],
+    ["Run avec suite", "Une session qui se suffit à elle-même, mais dont les conséquences ouvrent une run suivante (mêmes PJ conviés en priorité)."],
+    ["Multi-sessions", "Une même mission étalée sur 2 à 3 sessions. Les inscrit·es s'engagent à revenir ; prévoir une place fixe par session."],
+  ];
+  const DIFFICULTES = [
+    { n: 1, nom: "Routine", adversaires: "Gangers de rue, sécurité de quartier, vigiles", paie: [2, 5],
+      texte: "Peu de danger mortel. Bon niveau pour des runners débutants ou une run d'ambiance." },
+    { n: 2, nom: "Sérieuse", adversaires: "Gangs organisés, sécurité corpo standard, petits mages", paie: [5, 8],
+      texte: "Un mauvais plan coûte cher, mais une équipe correcte s'en sort sans blessure grave." },
+    { n: 3, nom: "Dangereuse", adversaires: "Runners confirmés, sécurité corpo renforcée, Lone Star en intervention", paie: [8, 12],
+      texte: "Il faut un vrai plan et des spécialistes. Des pertes sont plausibles." },
+    { n: 4, nom: "Très dangereuse", adversaires: "Runners d'élite, escouades corpo, esprits puissants, IA/matrice agressive", paie: [12, 20],
+      texte: "Réservée aux équipes expérimentées. Une erreur peut tuer un personnage." },
+    { n: 5, nom: "Suicidaire", adversaires: "Forces spéciales, dragons et mégacorpos, cibles protégées au plus haut niveau", paie: [20, 40],
+      texte: "Mission quasi impossible. Prévenir les joueur·ses avant de s'inscrire." },
+  ];
+  const FACTEURS_DIFFICULTE = [
+    "Alarme ou timing serré (un compte à rebours)",
+    "Magie ou matrice défensive (esprits, IC noire, mage de garde)",
+    "Cible mobile ou information incomplète",
+    "Opposition qui s'adapte (équipe rivale, trahison du Johnson)",
+    "Équipe réduite ou sans spécialiste (face, decker, mage…)",
+    "Zone hostile : Barrens, territoire de gang, district sous couvre-feu",
+  ];
+  const fmtPaie = ([a, b]) => `${a} à ${b} k¥`;
+
   let placement = null;     // formulaire en attente d'un clic sur la carte
   let marqueurTemp = null;  // pin blanc pendant l'édition
   let idModifieALaMain = false;
@@ -43,6 +72,78 @@ const mj = (() => {
   function champ(label, html, aide) {
     return `<label class="champ"><span class="champ-label">${label}</span>${html}
             ${aide ? `<span class="champ-aide">${aide}</span>` : ""}</label>`;
+  }
+
+  // Comme champ(), mais sans <label> englobant : pour les groupes de boutons,
+  // où un clic ne doit pas être redirigé vers le premier contrôle.
+  function champGroupe(label, html, aide) {
+    return `<div class="champ"><span class="champ-label">${label}</span>${html}
+            ${aide ? `<span class="champ-aide">${aide}</span>` : ""}</div>`;
+  }
+
+  function htmlType(valeur) {
+    const connus = TYPES.map(([v]) => v);
+    const options = (valeur && !connus.includes(valeur) ? [[valeur, ""]] : []).concat(TYPES);
+    const choisi = valeur || TYPES[0][0];
+    return `<select name="type">${options.map(([v]) =>
+      `<option value="${val(v)}" ${v === choisi ? "selected" : ""}>${val(v)}</option>`).join("")}</select>
+      <div class="aide-type" id="aide-type"></div>`;
+  }
+
+  function htmlDifficulte(niveau) {
+    const boutons = DIFFICULTES.map((d) =>
+      `<button type="button" class="diff-btn" data-diff="${d.n}" title="${val(d.nom)}">
+         <span class="diff-losanges">${"◆".repeat(d.n)}${"◇".repeat(5 - d.n)}</span>
+         <span class="diff-nom">${val(d.nom)}</span></button>`).join("");
+    const tableau = DIFFICULTES.map((d) =>
+      `<tr><td>${"◆".repeat(d.n)}</td><td><b>${val(d.nom)}</b><br>${val(d.adversaires)}</td><td>${fmtPaie(d.paie)}</td></tr>`).join("");
+    return `<input type="hidden" name="difficulte" value="${niveau}">
+      <div class="diff-groupe">${boutons}</div>
+      <div class="aide-difficulte" id="aide-difficulte"></div>
+      <details class="repere"><summary>Barème complet et ce qui fait monter la difficulté</summary>
+        <table class="repere-table"><thead><tr><th></th><th>Opposition typique</th><th>Paie / runner</th></tr></thead><tbody>${tableau}</tbody></table>
+        <p class="repere-titre">Ce qui peut faire monter d'un cran :</p>
+        <ul>${FACTEURS_DIFFICULTE.map((f) => `<li>${val(f)}</li>`).join("")}</ul>
+      </details>`;
+  }
+
+  function htmlPaiement(valeur) {
+    const puces = DIFFICULTES.map((d) =>
+      `<button type="button" class="puce-paie" data-paie="${d.n}" title="Remplir : ${fmtPaie(d.paie)} chacune">
+         <b>${val(d.nom)}</b> ${fmtPaie(d.paie)}</button>`).join("");
+    return `<input name="paiement" maxlength="300" value="${val(valeur)}" placeholder="ex. 7 k¥ chacune · +2 k¥ si aucune victime">
+      <div class="puces-paie">${puces}</div>`;
+  }
+
+  function majAideType(form) {
+    const t = TYPES.find(([v]) => v === form.elements.type.value);
+    form.querySelector("#aide-type").textContent = t ? t[1] : "Type personnalisé (valeur existante).";
+  }
+
+  function majAideDifficulte(form) {
+    const n = Number(form.elements.difficulte.value);
+    const d = DIFFICULTES.find((x) => x.n === n);
+    form.querySelectorAll(".diff-btn").forEach((b) => b.classList.toggle("actif", Number(b.dataset.diff) === n));
+    form.querySelectorAll(".puce-paie").forEach((b) => b.classList.toggle("suggere", Number(b.dataset.paie) === n));
+    form.querySelector("#aide-difficulte").innerHTML = d
+      ? `<b>${val(d.nom)}</b> — ${val(d.adversaires)}.<br>${val(d.texte)}` : "";
+  }
+
+  // Point dans polygone (lancer de rayon), coordonnées carte [x, y].
+  function dansPolygone(x, y, poly) {
+    let dedans = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dedans = !dedans;
+    }
+    return dedans;
+  }
+
+  // Sélectionne le district sous le pin ; hors de tout tracé, ne change rien.
+  function majDistrictDepuisPosition(form) {
+    const x = Number(form.elements.x.value), y = Number(form.elements.y.value);
+    const d = DONNEES.districts.find((d) => d.polygone && d.polygone.length >= 3 && dansPolygone(x, y, d.polygone));
+    if (d) form.elements.district.value = d.id;
   }
 
   // ---------- Barres d'actions dans les fiches ----------
@@ -88,12 +189,12 @@ const mj = (() => {
         ${champ("Identifiant", `<input name="identifiant" autocomplete="off" required pattern="[a-z0-9][a-z0-9\\-]*" ${creation ? "" : "readonly"} value="${val(r.id)}">`,
                 creation ? "minuscules, chiffres, tirets — proposé depuis le titre" : "non modifiable")}
         <div class="champ-ligne">
-          ${champ("District", `<select name="district">${optionsDistricts}</select>`)}
+          ${champ("District", `<select name="district">${optionsDistricts}</select>`, "choisi automatiquement d'après le pin")}
           ${champ("Statut", `<select name="statut">${optionsStatuts}</select>`)}
         </div>
         <div class="champ-ligne">
           ${champ("MJ", `<input name="mj" maxlength="60" value="${val(r.mj)}">`)}
-          ${champ("Type", `<input name="type" maxlength="60" value="${val(r.type)}" placeholder="One-shot, Run avec suite…">`)}
+          ${champ("Type", htmlType(r.type))}
         </div>
         ${champ("Fixer", `<input name="fixer" data-suggest="tous" autocomplete="off" maxlength="200" value="${val(r.fixer)}">`,
                 "un PJ/PNJ existant (liste de suggestions) ou texte libre — devient cliquable si le nom correspond")}
@@ -101,9 +202,9 @@ const mj = (() => {
                 "séparés par des virgules — mêmes règles que Fixer")}
         <div class="champ-ligne">
           ${champ("Places", `<input name="places" type="number" min="1" max="12" value="${r.places ?? 4}">`)}
-          ${champ("Difficulté", `<input name="difficulte" type="number" min="1" max="5" value="${r.difficulte ?? 3}">`)}
           ${champ("Durée", `<input name="duree_estimee" maxlength="40" value="${val(r.duree_estimee)}" placeholder="3h30">`)}
         </div>
+        ${champGroupe("Difficulté", htmlDifficulte(r.difficulte ?? 3))}
         ${champ("Date", `<div class="champ-date">
             <input name="date" maxlength="300" value="${val(r.date)}" placeholder="2026-02-05T20:30 · lien de sondage · texte libre">
             <input type="datetime-local" id="date-picker" class="cache" tabindex="-1">
@@ -114,7 +215,7 @@ const mj = (() => {
             <button type="button" class="btn btn-secondaire" data-mj-action="placer">◎ Placer sur la carte</button>
           </div>`)}
         ${champ("Lieu", `<input name="lieu" maxlength="300" value="${val(r.lieu)}">`)}
-        ${champ("Paiement", `<input name="paiement" maxlength="300" value="${val(r.paiement)}">`)}
+        ${champ("Paiement (¥ par runner)", htmlPaiement(r.paiement), "clique un repère pour pré-remplir, puis ajuste ou ajoute des bonus")}
         ${champ("Image (optionnelle)", `<div class="champ-image">
               <div class="champ-image-apercu" id="run-apercu-image">${r.image ? `<img src="${val(r.image)}" alt="">` : `<span class="champ-image-vide">Aucune image</span>`}</div>
               <div class="champ-image-boutons">
@@ -141,6 +242,10 @@ const mj = (() => {
       </form>`;
 
     ouvrirSidebar();
+    const formRun = document.getElementById("form-run");
+    majAideType(formRun);
+    majAideDifficulte(formRun);
+    if (creation) majDistrictDepuisPosition(formRun);
     afficherMarqueurTemp(r.position[0], r.position[1]);
     if (options.focus) {
       const cible = contenu().querySelector(`[name="${options.focus}"]`);
@@ -342,6 +447,7 @@ const mj = (() => {
       placement.elements.x.value = x;
       placement.elements.y.value = y;
       afficherMarqueurTemp(x, y);
+      majDistrictDepuisPosition(placement);
       finPlacement();
       return true;
     }
@@ -377,6 +483,14 @@ const mj = (() => {
     const zone = contenu();
 
     zone.addEventListener("click", (evt) => {
+      const bd = evt.target.closest("[data-diff]");
+      if (bd) { bd.form.elements.difficulte.value = bd.dataset.diff; majAideDifficulte(bd.form); return; }
+      const bp = evt.target.closest("[data-paie]");
+      if (bp) {
+        const d = DIFFICULTES.find((x) => x.n === Number(bp.dataset.paie));
+        bp.form.elements.paiement.value = `${fmtPaie(d.paie)} chacune`;
+        return;
+      }
       const cible = evt.target.closest("[data-mj-action]");
       if (!cible) return;
       if (cible.dataset.mjAction === "retirer-image") { retirerImageRun(cible); return; }
@@ -414,6 +528,12 @@ const mj = (() => {
     });
 
     zone.addEventListener("change", (evt) => {
+      if (evt.target.name === "type" && evt.target.form) majAideType(evt.target.form);
+      if ((evt.target.name === "x" || evt.target.name === "y") && evt.target.form?.getAttribute("id") === "form-run") {
+        const f = evt.target.form;
+        majDistrictDepuisPosition(f);
+        afficherMarqueurTemp(Number(f.elements.x.value), Number(f.elements.y.value));
+      }
       if (evt.target.id === "date-picker" && evt.target.value) {
         evt.target.form.elements.date.value = evt.target.value;
       }

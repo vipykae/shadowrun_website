@@ -5,6 +5,14 @@ sur le site** (le public lit `frontend/changelog.md`, volontairement court et sa
 Une section par version, la plus récente en tête : ce qui a été touché, pourquoi, les
 pièges. Voir CLAUDE.md pour la règle.
 
+## 0.30.0 - 2026-10-19
+- Tout dans `frontend/mj.js` (`formulaireRun`) + styles en fin de `style.css`. Aucun changement backend.
+- Constantes `TYPES`, `DIFFICULTES` (nom, adversaires, fourchette de paie en k¥), `FACTEURS_DIFFICULTE` : barème indicatif, modifiable en un seul endroit. Un type existant hors liste est conservé comme option supplémentaire.
+- Difficulté : input caché `difficulte` piloté par 5 boutons (`data-diff`) + `<details>` avec tableau. Paiement : champ texte libre inchangé (format stocké identique), puces `data-paie` qui pré-remplissent « X à Y k¥ chacune ».
+- `champGroupe()` : variante de `champ()` sans `<label>` englobant, sinon un clic sur un bouton est redirigé vers le premier contrôle du label.
+- District auto : `majDistrictDepuisPosition` (point dans polygone sur `d.polygone`, même repère que `position`), appelé à l'ouverture en création, au clic carte de placement et au `change` des champs x/y. Hors de tout polygone (ex. Underground) : le select n'est pas touché.
+- Test : serveur jetable port 8391 avec hash argon2 de test passé en `MDP_MJ_HASH`/`MDP_JOUEUSE_HASH` ; simulation de placement dans le polygone de Redmond → district sélectionné.
+
 ## 0.29.1 - 2026-10-14
 - `frontend/app.js` : retrait de la parenthèse « pratique pour les caler… » dans l'aide de la section Agenda MJ du panneau Calendrier. Aucun changement backend.
 

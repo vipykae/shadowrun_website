@@ -1436,3 +1436,23 @@ body::after {
 .lien-fiche { display: inline-block; margin: 8px 0 4px; text-decoration: none; }
 .champ-fiche-etat { font-size: 14px; word-break: break-all; }
 .champ-fiche-etat a { color: var(--neon); }
+
+/* ---- Aides du formulaire de run (type, difficulté, paie) ---- */
+.aide-type, .aide-difficulte { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin-top: 4px; }
+.diff-groupe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.diff-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; background: transparent;
+  border: 1px solid var(--border); color: var(--text-dim); cursor: pointer; font: inherit; font-size: 10px; }
+.diff-btn:hover { color: var(--text); }
+.diff-btn.actif { border-color: currentColor; color: var(--neon); background: rgba(255,255,255,.05); }
+.diff-losanges { letter-spacing: 1px; font-size: 11px; }
+.repere { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+.repere summary { cursor: pointer; }
+.repere-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.repere-table th, .repere-table td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.repere-titre { margin: 8px 0 2px; }
+.repere ul { margin: 0; padding-left: 18px; }
+.puces-paie { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.puce-paie { background: transparent; border: 1px solid var(--border); color: var(--text-dim); font: inherit; font-size: 11px;
+  padding: 2px 8px; cursor: pointer; border-radius: 10px; }
+.puce-paie:hover { color: var(--text); }
+.puce-paie.suggere { border-color: var(--neon); color: var(--neon); }
