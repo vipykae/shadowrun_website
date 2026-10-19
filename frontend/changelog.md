@@ -1,3 +1,9 @@
+## 0.30.0 - 2026-10-19
+- Création de run : le type est une liste déroulante avec description de chaque type
+- Création de run : le district se choisit tout seul quand on place (ou déplace) le pin
+- Création de run : la difficulté s'explique (adversaires typiques, ce qui la fait monter)
+- Création de run : le paiement est en ¥ avec des repères par niveau de difficulté, cliquables
+
 ## 0.29.1 - 2026-10-14
 - Calendrier : texte d'aide de l'agenda MJ raccourci
 
