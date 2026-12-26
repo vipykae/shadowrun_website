@@ -5,6 +5,10 @@ sur le site** (le public lit `frontend/changelog.md`, volontairement court et sa
 Une section par version, la plus récente en tête : ce qui a été touché, pourquoi, les
 pièges. Voir CLAUDE.md pour la règle.
 
+## 0.30.1 - 2026-12-26
+- `frontend/personnages.js` (`charger`) : tri de `donnees.pj` et `donnees.pnj` par nom (`localeCompare` "fr"). Les suggestions de noms héritent de l'ordre ; les YAML ne sont pas réécrits.
+- Test : copie jetable du site (scratchpad) sur le port 8357 ; il faut copier aussi `bot/`, importé par `backend/app.py`.
+
 ## 0.30.0 - 2026-10-19
 - Tout dans `frontend/mj.js` (`formulaireRun`) + styles en fin de `style.css`. Aucun changement backend.
 - Constantes `TYPES`, `DIFFICULTES` (nom, adversaires, fourchette de paie en k¥), `FACTEURS_DIFFICULTE` : barème indicatif, modifiable en un seul endroit. Un type existant hors liste est conservé comme option supplémentaire.

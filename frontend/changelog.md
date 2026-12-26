@@ -1,3 +1,6 @@
+## 0.30.1 - 2026-12-26
+- Personnages : classés par ordre alphabétique (PJ et PNJ toujours séparés)
+
 ## 0.30.0 - 2026-10-19
 - Création de run : le type est une liste déroulante avec description de chaque type
 - Création de run : le district se choisit tout seul quand on place (ou déplace) le pin
