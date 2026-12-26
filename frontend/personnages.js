@@ -91,6 +91,8 @@ const personnages = (() => {
 
   async function charger() {
     donnees = await api("/api/personnages");
+    // Ordre alphabétique à l'affichage (les YAML gardent l'ordre de saisie).
+    [donnees.pj, donnees.pnj].forEach((liste) => liste.sort((a, b) => a.nom.localeCompare(b.nom, "fr")));
     grillePJ().innerHTML = donnees.pj.length
       ? donnees.pj.map((p) => carteHtml(p, "pj")).join("")
       : `<p class="perso-vide">Aucun personnage joueuse pour l'instant.</p>`;
